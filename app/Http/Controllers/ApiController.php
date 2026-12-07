@@ -183,41 +183,60 @@ class ApiController extends Controller
             ], 400);
         }
 
-        // Validate tese_texto in request
+        // Campos aceitos: tese_texto e o texto do tema (questão submetida), cada um opcional,
+        // mas ao menos um deve vir no corpo. O nome do campo do tema é o da coluna de cada tabela:
+        // STF -> tema_texto (gravado como "N - texto", formato da tabela); STJ -> tema.
         // Aceita apenas null explícito (para limpar) ou string não-vazia (para atualizar)
         // String vazia retorna erro para alertar o usuário sobre possível erro acidental
         // Recomendação: use DELETE /api/tese/{tribunal}/{numero}/tese_texto para limpar explicitamente
+        $campoTema = $tribunal === 'STF' ? 'tema_texto' : 'tema';
+        $campoTemaDoOutroTribunal = $tribunal === 'STF' ? 'tema' : 'tema_texto';
+        $campos = ['tese_texto', $campoTema];
 
         // Verificar se string vazia ANTES da validação - verifica diretamente no JSON decodificado
         $jsonContent = $request->getContent();
-        if (! empty($jsonContent)) {
-            $jsonData = json_decode($jsonContent, true);
-            if (isset($jsonData['tese_texto']) && $jsonData['tese_texto'] === '') {
-                return response()->json([
-                    'success' => false,
-                    'error' => 'O campo tese_texto não pode estar vazio. Use null para limpar ou o endpoint DELETE /api/tese/{tribunal}/{numero}/tese_texto para remover explicitamente.',
-                ], 422);
-            }
+        $jsonData = ! empty($jsonContent) ? (json_decode($jsonContent, true) ?: []) : [];
+
+        if (array_key_exists($campoTemaDoOutroTribunal, $jsonData)) {
+            return response()->json([
+                'success' => false,
+                'error' => "No {$tribunal}, o texto do tema vai no campo {$campoTema}, não em {$campoTemaDoOutroTribunal}.",
+            ], 422);
+        }
+
+        $camposEnviados = array_values(array_filter($campos, fn (string $campo) => array_key_exists($campo, $jsonData)));
+
+        if ($camposEnviados === []) {
+            return response()->json([
+                'success' => false,
+                'error' => "Informe tese_texto e/ou {$campoTema}.",
+            ], 422);
         }
 
         $validated = $request->validate([
             'tese_texto' => 'nullable|string|max:65535',
+            $campoTema => 'nullable|string|max:65535',
         ], [
             'tese_texto.string' => 'O campo tese_texto deve ser uma string.',
             'tese_texto.max' => 'O campo tese_texto excede o tamanho máximo permitido.',
+            "{$campoTema}.string" => "O campo {$campoTema} deve ser uma string.",
+            "{$campoTema}.max" => "O campo {$campoTema} excede o tamanho máximo permitido.",
         ]);
 
-        // Verificar novamente se string vazia (após trim) - rejeitar para evitar erro acidental
-        if (isset($validated['tese_texto']) && is_string($validated['tese_texto']) && trim($validated['tese_texto']) === '') {
-            return response()->json([
-                'success' => false,
-                'error' => 'O campo tese_texto não pode estar vazio. Use null para limpar ou o endpoint DELETE /api/tese/{tribunal}/{numero}/tese_texto para remover explicitamente.',
-            ], 422);
-        }
+        // String vazia (inclusive só espaços) é rejeitada para evitar erro acidental
+        foreach ($camposEnviados as $campo) {
+            $valor = $jsonData[$campo];
+            if (is_string($valor) && trim($valor) === '') {
+                $limpar = $campo === 'tese_texto'
+                    ? 'Use null para limpar ou o endpoint DELETE /api/tese/{tribunal}/{numero}/tese_texto para remover explicitamente.'
+                    : 'Use null para limpar.';
 
-        // Se null, converte para string vazia para limpar o campo
-        // Se string não-vazia, usa o texto fornecido
-        $tese_texto = $validated['tese_texto'] === null ? '' : $validated['tese_texto'];
+                return response()->json([
+                    'success' => false,
+                    'error' => "O campo {$campo} não pode estar vazio. {$limpar}",
+                ], 422);
+            }
+        }
 
         // Map tribunal to table
         $table = strtolower($tribunal).'_teses';
@@ -235,10 +254,30 @@ class ApiController extends Controller
             ], 404);
         }
 
-        // Update tese_texto
+        // Se null, converte para string vazia para limpar o campo
+        // Se string não-vazia, usa o texto fornecido
+        $updates = [];
+
+        if (in_array('tese_texto', $camposEnviados, true)) {
+            $updates['tese_texto'] = $validated['tese_texto'] ?? '';
+        }
+
+        if (in_array($campoTema, $camposEnviados, true)) {
+            $tema = trim($validated[$campoTema] ?? '');
+
+            if ($tribunal === 'STF') {
+                // stf_teses.tema_texto guarda "N - texto" (getTese remove o prefixo na leitura);
+                // tira um prefixo que o cliente tenha mandado, para não duplicar.
+                $tema = preg_replace('/^\d+\s*-\s*/', '', $tema);
+                $tema = "{$tese->numero} - {$tema}";
+            }
+
+            $updates[$campoTema] = $tema;
+        }
+
         DB::table($table)
             ->where('numero', $numero)
-            ->update(['tese_texto' => $tese_texto]);
+            ->update($updates);
 
         // Get updated tese
         $teseUpdated = DB::table($table)
