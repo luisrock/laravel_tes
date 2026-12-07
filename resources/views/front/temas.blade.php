@@ -17,7 +17,7 @@
         <section class="tw-bg-white tw-shadow-sm tw-rounded-xl tw-p-6 md:tw-p-8 tw-space-y-3 tw-border tw-border-slate-200">
             <h1 class="tw-text-2xl md:tw-text-3xl tw-font-bold tw-text-slate-800 tw-m-0">Pesquisas Prontas</h1>
             <p class="tw-text-slate-600 tw-text-lg tw-leading-relaxed tw-m-0">
-                Pesquisa pronta de súmulas, enunciados e teses de repercussão geral e repetitivos na base de dados de
+                Pesquisa pronta de súmulas, enunciados e teses de repercussão geral, repetitivos e de relevância na base de dados de
                 tribunais superiores e outros órgãos relevantes.
             </p>
             <p class="tw-text-sm tw-text-slate-500 tw-m-0 tw-font-medium">(todos os tribunais)</p>

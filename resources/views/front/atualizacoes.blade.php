@@ -82,7 +82,7 @@
                                         @elseif($log->tipo == 'tese')
                                             <h4 class="tw-text-base md:tw-text-lg tw-font-semibold tw-mb-2">
                                                 <a href="{{ $log->link }}" class="hover:tw-underline" style="color: {{ $color }}">
-                                                    Tema {{ $log->original->numero }} - {{ strtoupper($tribunal) }}
+                                                    {{ $tribunal == 'stj' ? \App\Support\StjRegime::titulo($log->original->regime ?? null, $log->original->numero) : 'Tema '.$log->original->numero }} - {{ strtoupper($tribunal) }}
                                                 </a>
                                             </h4>
                                         @endif
@@ -122,7 +122,7 @@
                                                 @if ($log->tipo == 'súmula')
                                                     Súmula {{ $log->numero }}
                                                 @elseif($log->tipo == 'tese')
-                                                    Tema {{ $log->numero }}
+                                                    {{ $tribunal == 'stj' ? \App\Support\StjRegime::titulo($stj_regimes[$log->item_id] ?? null, $log->numero) : 'Tema '.$log->numero }}
                                                 @endif
                                                 - {{ strtoupper($tribunal) }}
                                             </a>

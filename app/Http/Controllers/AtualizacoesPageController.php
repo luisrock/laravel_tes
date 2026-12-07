@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 // TODO: Logar atualizações em outros tribunais além de STJ e STJ
 // Lembrar que STF não está logando súmulas, pq teria que haver mudança drástica no código, já que
@@ -98,8 +99,14 @@ class AtualizacoesPageController extends Controller
 
         // dd($tribunais);
 
-        $description = 'Recentes atualizações de Teses de Repercussão e Repetitivos e de Súmulas dos tribunais superiores (STF, STJ, TST) e de outros órgãos federais relevantes (TNU, FONAJE/CNJ, CEJ/CJF, TCU, CARF)';
+        $description = 'Recentes atualizações de Teses de Repercussão Geral, Repetitivos e Relevância e de Súmulas dos tribunais superiores (STF, STJ, TST) e de outros órgãos federais relevantes (TNU, FONAJE/CNJ, CEJ/CJF, TCU, CARF)';
 
-        return view('front.atualizacoes', compact('tribunais', 'display_pdf', 'description'));
+        // Regime (repetitivo x relevância) das teses do STJ alteradas, para o rótulo da seção "Alterações"
+        $stjTeseIds = collect($tribunais['stj']['updates'] ?? [])->where('tipo', 'tese')->pluck('item_id')->unique();
+        $stj_regimes = $stjTeseIds->isNotEmpty() && Schema::hasColumn('stj_teses', 'regime')
+            ? DB::table('stj_teses')->whereIn('id', $stjTeseIds)->pluck('regime', 'id')->all()
+            : [];
+
+        return view('front.atualizacoes', compact('tribunais', 'display_pdf', 'description', 'stj_regimes'));
     } // end public function
 }

@@ -147,3 +147,10 @@ it('expõe o regime da relevância na API pública de teses do STJ', function ()
         ->assertJsonPath('data.regime', 'repetitivo')
         ->assertJsonPath('data.tema_sucessor', 1494);
 });
+
+it('anuncia temas repetitivos e de relevância do STJ no índice', function () {
+    $this->get('/index')
+        ->assertSuccessful()
+        ->assertSee('Temas Repetitivos e de Relevância do STJ')
+        ->assertDontSee('Teses Repetitivas do STJ');
+});

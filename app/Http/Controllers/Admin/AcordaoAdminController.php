@@ -152,8 +152,8 @@ class AcordaoAdminController extends Controller
                     $tese->link = 'https://jurisprudencia.stf.jus.br/pages/search?base=acordaos&sinonimo=true&plural=true&page=1&&pageSize=10&sort=_score&sortBy=desc&isAdvance=true&classeNumeroIncidente='.urlencode($tese->acordao);
                 }
             } elseif ($tribunal === 'STJ') {
-                // STJ: link para o portal de temas repetitivos
-                $tese->link = "https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial={$tese->numero}&cod_tema_final={$tese->numero}";
+                // STJ: link para o tema no sistema de precedentes (aba repetitivo ou relevância)
+                $tese->link = \App\Support\StjRegime::urlStj($tese->regime ?? null, $tese->numero);
             }
         }
 

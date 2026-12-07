@@ -49,7 +49,7 @@ class NewsletterPopupSettings extends Page
             ),
             'newsletter_popup_variant_a_body' => SiteSetting::get(
                 'newsletter_popup_variant_a_body',
-                'Receba semanalmente um resumo dos novos repetitivos e súmulas dos tribunais superiores.',
+                'Receba semanalmente um resumo com novas teses vinculantes e súmulas do período.',
             ),
             'newsletter_popup_variant_a_cta' => SiteSetting::get('newsletter_popup_variant_a_cta', 'Quero receber'),
             'newsletter_popup_variant_b_enabled' => SiteSetting::getAsBool('newsletter_popup_variant_b_enabled', false),

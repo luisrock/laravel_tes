@@ -12,7 +12,7 @@
         'subscribedResetEpoch' => (int) \App\Models\SiteSetting::get('newsletter_popup_subscribed_reset_epoch', '0'),
         'variantA' => [
             'title' => \App\Models\SiteSetting::get('newsletter_popup_variant_a_title', 'Acompanhe as decisões mais importantes'),
-            'body' => \App\Models\SiteSetting::get('newsletter_popup_variant_a_body', 'Receba semanalmente um resumo dos novos repetitivos e súmulas dos tribunais superiores.'),
+            'body' => \App\Models\SiteSetting::get('newsletter_popup_variant_a_body', 'Receba semanalmente um resumo com novas teses vinculantes e súmulas do período.'),
             'cta' => \App\Models\SiteSetting::get('newsletter_popup_variant_a_cta', 'Quero receber'),
         ],
         'variantBEnabled' => \App\Models\SiteSetting::getAsBool('newsletter_popup_variant_b_enabled', false),

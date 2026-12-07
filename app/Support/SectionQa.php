@@ -149,6 +149,7 @@ final class SectionQa
             "Tema {$temaNumero}",
             'repercussão geral',
             'recursos repetitivos',
+            'tema de relevância',
         ];
 
         foreach ($validTerms as $term) {

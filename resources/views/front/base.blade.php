@@ -20,7 +20,7 @@
 
     <meta name="description" content="{{ $description ?? config('tes_constants.options.meta_description') }}">
     <meta name="author" content="Mauro Lopes">
-    <meta name="keywords" content="teses, súmulas, stf, stj, tst, tnu, jurisprudência, repercussão geral, repetitivos">
+    <meta name="keywords" content="teses, súmulas, stf, stj, tst, tnu, jurisprudência, repercussão geral, repetitivos, relevância">
 
     <link href="{{ $canonical_url ?? Request::url() }}" rel="canonical">
 

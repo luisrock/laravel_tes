@@ -19,9 +19,9 @@
     @if (empty($output['tese']['total']))
         <span class="tw-text-slate-600">Nenhum tema repetitivo ou de relevância encontrado</span>
     @elseif ($output['tese']['total'] == 1)
-        <span class="tw-font-bold tw-text-brand-700">1</span> <span class="tw-text-slate-600">tema de repetitivo encontrado</span>
+        <span class="tw-font-bold tw-text-brand-700">1</span> <span class="tw-text-slate-600">tema repetitivo ou de relevância encontrado</span>
     @else
-        <span class="tw-font-bold tw-text-brand-700">{{ $output['tese']['total'] }}</span> <span class="tw-text-slate-600">temas de repetitivos encontrados</span>
+        <span class="tw-font-bold tw-text-brand-700">{{ $output['tese']['total'] }}</span> <span class="tw-text-slate-600">temas repetitivos ou de relevância encontrados</span>
     @endif
     <span class="tw-text-slate-600">no STJ para</span> <mark class="tw-bg-brand-100 tw-text-brand-800 tw-px-1 tw-rounded tw-font-semibold">{{ $keyword }}</mark>
 @endsection

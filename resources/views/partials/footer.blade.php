@@ -10,7 +10,7 @@
                     <span class="tw-font-semibold tw-text-base">Teses & Súmulas</span>
                 </a>
                 <p class="tw-text-sm tw-leading-relaxed tw-text-slate-200 tw-max-w-md tw-m-0">
-                    Plataforma de consulta jurídica com foco em súmulas e teses de repetitivos e repercussão geral, com navegação objetiva e leitura clara.
+                    Plataforma de consulta jurídica com foco em súmulas e teses de repercussão geral, repetitivos e relevância, com navegação objetiva e leitura clara.
                 </p>
                 <a href="{{ url('/index') }}" class="tw-inline-flex tw-items-center tw-gap-1 tw-text-sm tw-font-medium tw-text-sky-300 hover:tw-text-sky-200 tw-underline tw-underline-offset-4 tw-decoration-sky-400/70 hover:tw-decoration-sky-300">
                     Índice completo de súmulas e teses

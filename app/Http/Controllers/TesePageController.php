@@ -282,14 +282,14 @@ class TesePageController extends Controller
             ->exists();
 
         // Gerar meta description otimizada
-        $description = $this->generateMetaDescription($tribunal, $tese->numero, $tese->tema_texto, $tese->tese_texto);
+        $description = $this->generateMetaDescription($tribunal, $tese->numero, $tese->tema_texto, $tese->tese_texto, $temaLabel);
 
         // Breadcrumb
         $breadcrumb = [
             ['name' => 'Início', 'url' => url('/')],
             ['name' => 'Índice', 'url' => url('/index')],
             ['name' => "Teses $tribunal", 'url' => route($alltesesroute)],
-            ['name' => "Tema {$tese->numero}", 'url' => null],
+            ['name' => "{$temaLabel} {$tese->numero}", 'url' => null],
         ];
 
         $admin = false;
@@ -406,11 +406,11 @@ class TesePageController extends Controller
      * Gera meta description otimizada para teses específicas
      * Trunca inteligentemente a tese para 155 caracteres
      */
-    private function generateMetaDescription($tribunal, $numero, $tema_texto, $tese_texto)
+    private function generateMetaDescription($tribunal, $numero, $tema_texto, $tese_texto, $temaLabel = 'Tema')
     {
         try {
             // Começar com "Tema X [Tribunal]:"
-            $description = "Tema {$numero} {$tribunal}: ";
+            $description = "{$temaLabel} {$numero} {$tribunal}: ";
 
             // Usar a tese se existir, senão usar o tema
             $conteudo = ! empty($tese_texto) && $tese_texto !== '[aguarda julgamento]'
@@ -449,7 +449,7 @@ class TesePageController extends Controller
             // Fallback em caso de erro
             Log::error('Erro ao gerar meta description de tese: '.$e->getMessage());
 
-            return "Tema {$numero} {$tribunal} - Jurisprudência atualizada dos tribunais superiores.";
+            return "{$temaLabel} {$numero} {$tribunal} - Jurisprudência atualizada dos tribunais superiores.";
         }
     }
 

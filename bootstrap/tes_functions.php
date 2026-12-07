@@ -537,8 +537,8 @@ function adjustingRep($res, $tribunal)
         case 'STJ':
             $output['total'] = $res['tese']['total'];
             $output['content'] = $res['tese']['hits'];
-            $output['singular'] = 'tema de repetitivo encontrado';
-            $output['plural'] = 'temas de repetitivo encontrados';
+            $output['singular'] = 'tema repetitivo ou de relevância encontrado';
+            $output['plural'] = 'temas repetitivos ou de relevância encontrados';
             $output['nenhum'] = 'Nenhum';
             $output['em'] = 'no';
             break;

@@ -94,7 +94,7 @@
             <div class="tw-p-8 md:tw-p-10 tw-text-center">
                 <h3 class="tw-text-2xl md:tw-text-3xl tw-font-bold tw-text-white tw-mb-4">🔍 Pesquise Precedentes Vinculantes</h3>
                 <p class="tw-text-brand-100 tw-text-lg tw-mb-8 tw-max-w-3xl tw-mx-auto tw-leading-relaxed">
-                    Utilize nossa ferramenta de busca para encontrar súmulas, teses de repercussão geral e recursos repetitivos dos tribunais superiores.
+                    Utilize nossa ferramenta de busca para encontrar súmulas, teses de repercussão geral, de recursos repetitivos e de relevância dos tribunais superiores.
                 </p>
                 
                 <div class="tw-grid tw-grid-cols-2 md:tw-grid-cols-4 tw-gap-4 tw-mb-10 tw-max-w-4xl tw-mx-auto">

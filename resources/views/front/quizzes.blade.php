@@ -39,7 +39,7 @@
             </h1>
             <p class="tw-text-slate-600 tw-text-lg tw-max-w-3xl">
                 Teste seus conhecimentos sobre jurisprudência vinculante do STF e STJ. 
-                Cada quiz possui questões baseadas em teses de repercussão geral e recursos repetitivos.
+                Cada quiz possui questões baseadas em teses de repercussão geral, de recursos repetitivos e de relevância.
             </p>
         </div>
 
