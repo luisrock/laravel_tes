@@ -51,9 +51,18 @@
                  <span class="tw-px-2.5 tw-py-0.5 tw-rounded-full tw-text-xs tw-font-medium tw-bg-blue-100 tw-text-blue-800">Tese Vinculante</span>
                  <span class="tw-text-slate-500 tw-text-sm">{{ $tribunal }}</span>
             </div>
-            <h1 class="tw-text-2xl md:tw-text-3xl tw-font-bold tw-text-slate-800 tw-m-0">Tema {{ $tese->numero }}</h1>
-            
+            <h1 class="tw-text-2xl md:tw-text-3xl tw-font-bold tw-text-slate-800 tw-m-0">
+                @if($tribunal == 'STJ')
+                    {{ \App\Support\StjRegime::titulo($tese->regime ?? null, $tese->numero) }}
+                @else
+                    Tema {{ $tese->numero }}
+                @endif
+            </h1>
+
             <div class="tw-flex tw-flex-wrap tw-gap-2 tw-items-center">
+                @if($tribunal == 'STJ')
+                    <x-stj-regime-badges :regime="$tese->regime ?? null" :natureza="$tese->natureza_tese ?? null" :reafirmacao="(bool) ($tese->reafirmacao_jurisprudencia ?? false)" />
+                @endif
                  @if(isset($tese->isCancelada) && $tese->isCancelada)
                     <div class="tw-inline-flex tw-items-center tw-gap-1.5 tw-px-3 tw-py-1 tw-rounded-full tw-text-sm tw-font-medium tw-bg-red-100 tw-text-red-800">
                         <i class="fa fa-ban"></i> CANCELADO
@@ -84,6 +93,24 @@
                     @endif
                 @endif
             </div>
+
+            @if($tribunal == 'STJ' && ! empty($tese->tema_sucessor))
+                <div class="tw-rounded-lg tw-border tw-border-indigo-200 tw-bg-indigo-50 tw-px-4 tw-py-3 tw-text-sm tw-text-indigo-900">
+                    Este tema repetitivo foi cancelado e convertido no
+                    <a href="{{ route('stjtesepage', ['tese' => $tese->tema_sucessor]) }}" class="tw-font-semibold tw-underline hover:tw-text-indigo-700">Tema de Relevância {{ $tese->tema_sucessor }}</a>,
+                    onde está a tese fixada.
+                </div>
+            @endif
+            @if($tribunal == 'STJ' && ! empty($tese->tema_antecessor))
+                <div class="tw-rounded-lg tw-border tw-border-slate-200 tw-bg-slate-50 tw-px-4 tw-py-3 tw-text-sm tw-text-slate-700">
+                    Este tema de relevância substitui o
+                    <a href="{{ route('stjtesepage', ['tese' => $tese->tema_antecessor]) }}" class="tw-font-medium tw-text-brand-600 tw-underline hover:tw-text-brand-800">Tema Repetitivo {{ $tese->tema_antecessor }}</a>,
+                    cancelado.
+                </div>
+            @endif
+            @if($tribunal == 'STJ' && (\App\Support\StjRegime::isRelevancia($tese->regime ?? null) || ! empty($tese->tema_sucessor)))
+                <x-stj-regime-explainer />
+            @endif
 
         </section>
     </div>
@@ -123,7 +150,8 @@
                     </div>
                 </div>
 
-                <!-- Questão Box -->
+                <!-- Questão Box (reafirmações sumárias do STJ não têm questão autônoma) -->
+                @if(! ($tribunal == 'STJ' && blank($tese->tema ?? null)))
                 <div class="tw-bg-white tw-shadow-sm tw-rounded-xl tw-border tw-border-slate-200 tw-overflow-hidden">
                     <div class="tw-px-6 tw-py-4 tw-bg-slate-50 tw-border-b tw-border-slate-200">
                         <h3 class="tw-text-lg tw-font-semibold tw-text-slate-800 tw-m-0">Questão Submetida a Julgamento</h3>
@@ -134,6 +162,7 @@
                         </p>
                     </div>
                 </div>
+                @endif
 
                 @if(isset($ai_sections) && $ai_sections->isNotEmpty())
 

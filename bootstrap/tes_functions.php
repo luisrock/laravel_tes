@@ -719,8 +719,12 @@ function stj_adjust_query_rep($results)
         $a_r['trib_rep_tema'] = $r['tema'] ?? '';
         $a_r['trib_rep_tese'] = $r['tese_texto'] ?? '';
         $a_r['trib_rep_situacao'] = $r['situacao'] ?? '';
+        $a_r['trib_rep_regime'] = $r['regime'] ?? 'repetitivo';
+        $a_r['trib_rep_data_situacao'] = \App\Support\StjRegime::dataSituacao($r['data_situacao'] ?? null);
+        $a_r['trib_rep_natureza'] = $r['natureza_tese'] ?? null;
+        $a_r['trib_rep_reafirmacao'] = (bool) ($r['reafirmacao_jurisprudencia'] ?? false);
         $a_r['trib_rep_data'] = $r['atualizadaEm'] ?? '';
-        $a_r['trib_rep_url'] = "http://www.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial={$r['numero']}&cod_tema_final={$r['numero']}";
+        $a_r['trib_rep_url'] = \App\Support\StjRegime::urlStj($r['regime'] ?? null, $r['numero'] ?? '');
         $a_r['trib_rep_id'] = $r['id'] ?? '';
         $array[] = $a_r;
     } // end foreach

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\SearchCacheManager;
+use App\Support\StjRegime;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -23,12 +24,12 @@ class AllStjTesesPageController extends Controller
         $count = $teses->count();
         $display_pdf = false;
 
-        $label = 'Temas Repetitivos e Teses Vinculantes do Superior Tribunal de Justiça - STJ';
+        $label = 'Temas Repetitivos e de Relevância do Superior Tribunal de Justiça - STJ';
         $tese_route = 'stjtesepage';
 
         // Meta description dinâmica para melhor CTR
         $dataAtual = now()->format('m/Y');
-        $description = "Consulte {$count} temas repetitivos do STJ com a tese firmada. Pesquisa por número ou assunto. Atualizado em {$dataAtual}.";
+        $description = "Consulte {$count} temas repetitivos e de relevância do STJ com a tese firmada. Pesquisa por número ou assunto. Atualizado em {$dataAtual}.";
 
         // Breadcrumb
         $breadcrumb = [
@@ -72,8 +73,10 @@ class AllStjTesesPageController extends Controller
 
         foreach ($teses as $tese) {
             $tese->isCancelada = ! empty($tese->situacao) && Str::contains($tese->situacao, 'ancelad');
+            $dataSituacao = StjRegime::dataSituacao($tese->data_situacao ?? null);
             $tese->tempo = '';
-            if (isset($tese->atualizadaEm) && $tese->atualizadaEm) {
+            $tese->situacao_data = $dataSituacao ? ", em {$dataSituacao}" : '';
+            if (! $dataSituacao && isset($tese->atualizadaEm) && $tese->atualizadaEm) {
                 $tese->tempo = "Última atualização: {$tese->atualizadaEm}";
             }
             $tese->tema_pure_text = '';

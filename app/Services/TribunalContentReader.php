@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Support\StjRegime;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Leitura pública e enxuta do teor de súmulas/teses (e súmulas vinculantes do STF)
@@ -71,6 +73,20 @@ class TribunalContentReader
      *
      * @var array<int, string>
      */
+    /**
+     * Regime da relevância no STJ (Lei 15.484/2026): colunas expostas como campos adicionais.
+     */
+    private const STJ_REGIME_COLUMNS = [
+        'regime',
+        'natureza_tese',
+        'reafirmacao_jurisprudencia',
+        'data_situacao',
+        'tema_sucessor',
+        'tema_antecessor',
+    ];
+
+    private ?bool $stjHasRegimeColumns = null;
+
     private const INDIVIDUAL_PAGE_TRIBUNALS = ['STF', 'STJ', 'TST', 'TNU'];
 
     public function __construct(private SearchTribunalRegistry $registry) {}
@@ -139,6 +155,7 @@ class TribunalContentReader
                 'tese' => $texto,
                 'situacao' => $this->teseSituacao($tribunalUpper, $row),
                 'url' => $this->canonicalUrl('tese', $tribunalUpper, $numero),
+                ...$this->stjRegimeFields($tribunalUpper, $row),
             ];
         }
 
@@ -153,6 +170,39 @@ class TribunalContentReader
     }
 
     /**
+     * Campos do regime (repetitivo x relevância) para teses do STJ; vazio para outros tribunais.
+     * A chave "tipo" já designa o tipo de conteúdo (tese/súmula), daí "regime".
+     *
+     * @return array<string, mixed>
+     */
+    private function stjRegimeFields(string $tribunalUpper, object $row): array
+    {
+        if ($tribunalUpper !== 'STJ') {
+            return [];
+        }
+
+        $regime = $row->regime ?? StjRegime::REPETITIVO;
+
+        return [
+            'regime' => $regime,
+            'rotulo' => StjRegime::titulo($regime, (int) $row->numero),
+            'natureza_tese' => $row->natureza_tese ?? null,
+            'reafirmacao_jurisprudencia' => (bool) ($row->reafirmacao_jurisprudencia ?? false),
+            'data_situacao' => $row->data_situacao ?? null,
+            'tema_sucessor' => isset($row->tema_sucessor) ? (int) $row->tema_sucessor : null,
+            'tema_antecessor' => isset($row->tema_antecessor) ? (int) $row->tema_antecessor : null,
+        ];
+    }
+
+    /**
+     * As colunas de regime chegam por migration; até ela rodar, a API segue sem esses campos.
+     */
+    private function stjHasRegimeColumns(): bool
+    {
+        return $this->stjHasRegimeColumns ??= Schema::hasColumn('stj_teses', 'regime');
+    }
+
+    /**
      * Colunas adicionais necessárias para montar os campos extras (tema/situação).
      *
      * @return array<int, string>
@@ -163,6 +213,7 @@ class TribunalContentReader
             return array_values(array_filter([
                 self::TESE_TEMA_COLUMNS[$tribunalUpper] ?? null,
                 self::TESE_SITUACAO_COLUMNS[$tribunalUpper] ?? null,
+                ...($tribunalUpper === 'STJ' && $this->stjHasRegimeColumns() ? self::STJ_REGIME_COLUMNS : []),
             ]));
         }
 

@@ -9,8 +9,11 @@
             <div class="tw-flex tw-items-start tw-justify-between tw-gap-4 tw-mb-4">
                 <h4 class="tw-text-lg tw-font-semibold tw-text-brand-700 tw-flex tw-items-center tw-gap-3 tw-flex-wrap">
                     <a href="{{ url('/tese') }}/stj/{{ $rep['trib_rep_numero'] }}" class="hover:tw-text-brand-900 hover:tw-underline tw-transition-colors">
-                        Tema/Repetitivo {{ $rep['trib_rep_numero'] }}
+                        {{ \App\Support\StjRegime::titulo($rep['trib_rep_regime'] ?? null, $rep['trib_rep_numero']) }}
                     </a>
+                    @if(\App\Support\StjRegime::isRelevancia($rep['trib_rep_regime'] ?? null))
+                        <x-stj-regime-badges :regime="$rep['trib_rep_regime']" :natureza="$rep['trib_rep_natureza'] ?? null" :reafirmacao="$rep['trib_rep_reafirmacao'] ?? false" />
+                    @endif
                     @if(in_array($rep['trib_rep_id'] ?? null, function_exists('get_teses_with_ai') ? get_teses_with_ai('STJ') : []))
                         <x-ia-badge size="sm" :url="url('/tese') . '/stj/' . $rep['trib_rep_numero']" />
                     @endif
@@ -49,13 +52,17 @@
                         Situação: <span class="{{ str_contains(strtolower($rep['trib_rep_situacao']), 'afetado') ? 'tw-text-amber-600' : 'tw-text-emerald-600' }}">{{ $rep['trib_rep_situacao'] }}</span>
                     </div>
                     <div class="tw-text-xs tw-text-slate-400">
-                        (última verificação em {{ $rep['trib_rep_data'] }})
+                        @if(! empty($rep['trib_rep_data_situacao']))
+                            (em {{ $rep['trib_rep_data_situacao'] }})
+                        @else
+                            (última verificação em {{ $rep['trib_rep_data'] }})
+                        @endif
                     </div>
                 </div>
             </div>
 
             <span class="tes-clear tes-text-to-be-copied tw-hidden">
-                TEMA {{ $rep['trib_rep_numero'] }} ({{ $rep['trib_rep_orgao'] }}): {{ $rep['trib_rep_tema'] }} 
+                {{ mb_strtoupper(\App\Support\StjRegime::titulo($rep['trib_rep_regime'] ?? null, $rep['trib_rep_numero'])) }} ({{ $rep['trib_rep_orgao'] }}): {{ $rep['trib_rep_tema'] }} 
                 TESE: {{ $rep['trib_rep_tese'] }}
                 SITUAÇÃO: {{ $rep['trib_rep_situacao'] }}
             </span>

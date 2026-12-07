@@ -19,7 +19,7 @@
         $tipo     = $c->tipo ?? null; // TST: PN|OJ|TV
 
         $tituloCard = $orgao && $trib === 'stj'
-            ? "Tema/Repetitivo {$numero}"
+            ? \App\Support\StjRegime::titulo($c->regime ?? null, $numero)
             : "Tema {$numero}";
         $temaLabel  = $trib === 'stj' ? 'Questão' : 'Tema';
         $copyText   = "TEMA {$numero}: " . ($temaText ?? '') . ' TESE: ' . ($teseText ?? '');

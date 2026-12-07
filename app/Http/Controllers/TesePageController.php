@@ -7,6 +7,7 @@ use App\Models\Quiz;
 use App\Models\TeseAnalysisJob;
 use App\Services\Ai\AcordaoAnalysisEnqueueService;
 use App\Services\ContentViewService;
+use App\Support\StjRegime;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -130,7 +131,8 @@ class TesePageController extends Controller
             $tese->situacao = $situacao;
         }
 
-        $text = "$tribunal, Tema {$tese->tema_texto}";
+        $temaLabel = $tribunal == 'STJ' ? StjRegime::label($tese->regime ?? null) : 'Tema';
+        $text = "$tribunal, {$temaLabel} {$tese->tema_texto}";
         if (! empty($tese->tese_texto)) {
             $text .= " TESE: {$tese->tese_texto}";
         } else {
@@ -171,8 +173,10 @@ class TesePageController extends Controller
 
             // add to_be_copied property
             $text .= ' '.$tese->orgao.', situação: '.$tese->situacao.'. ';
-            $tese->tempo = '';
-            if (isset($tese->atualizadaEm) && $tese->atualizadaEm) {
+            // Data da situação atual (portal de precedentes); sem ela, cai na data da última verificação
+            $dataSituacao = StjRegime::dataSituacao($tese->data_situacao ?? null);
+            $tese->tempo = $dataSituacao ? "Situação em {$dataSituacao}" : '';
+            if (! $tese->tempo && isset($tese->atualizadaEm) && $tese->atualizadaEm) {
                 $tese->tempo = "Última atualização: {$tese->atualizadaEm}";
             }
             if ($tese->tempo) {
@@ -181,13 +185,13 @@ class TesePageController extends Controller
             $tese->titulo = "TEMA {$tese->numero}";
             $tese->questao = $tese->tema;
             $tese->texto = $tese->tese_texto;
-            $tese->text_muted = "{$tese->orgao}. Situação: {$tese->situacao} (última atualização em {$tese->atualizadaEm}).";
+            $tese->text_muted = "{$tese->orgao}. Situação: {$tese->situacao}. {$tese->tempo}.";
 
             if ($tese->situacao == 'Cancelado' || $tese->situacao == 'Cancelada') {
                 $tese_isCancelada = 1;
             }
             if (empty($tese->link)) {
-                $tese->link = "https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial={$tese->numero}&cod_tema_final={$tese->numero}";
+                $tese->link = StjRegime::urlStj($tese->regime ?? null, $tese->numero);
             }
         } elseif ($tribunal == 'TST') {
             $text = "TST, Tema {$tese->numero}";
@@ -255,7 +259,9 @@ class TesePageController extends Controller
         }
 
         $display_pdf = false;
-        $label = "TEMA {$tese->numero} do $tribunal_nome_completo - $tribunal";
+        $label = $tribunal == 'STJ'
+            ? mb_strtoupper(StjRegime::titulo($tese->regime ?? null, $tese->numero))." do $tribunal_nome_completo - $tribunal"
+            : "TEMA {$tese->numero} do $tribunal_nome_completo - $tribunal";
 
         // MOCKUP TESTE IA: Busca as análises recém criadas de IA (não usa filter is_active por enquanto pois estão under test)
         $ai_sections_collection = DB::table('tese_analysis_sections')

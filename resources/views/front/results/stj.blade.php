@@ -17,7 +17,7 @@
 
 @section('teses_total_text')
     @if (empty($output['tese']['total']))
-        <span class="tw-text-slate-600">Nenhum tema de repetitivo encontrado</span>
+        <span class="tw-text-slate-600">Nenhum tema repetitivo ou de relevância encontrado</span>
     @elseif ($output['tese']['total'] == 1)
         <span class="tw-font-bold tw-text-brand-700">1</span> <span class="tw-text-slate-600">tema de repetitivo encontrado</span>
     @else

@@ -64,15 +64,28 @@
                 </div>
                 <!-- END Search Container -->
 
+                @if ($tribunal == 'STJ')
+                    <x-stj-regime-explainer class="tw-mb-6" />
+                @endif
+
                 <div class="tw-flex tw-flex-col sm:tw-flex-row tw-justify-between tw-items-start sm:tw-items-center tw-gap-4 tw-mb-6 tw-pb-4 tw-border-b tw-border-slate-100">
                     <div class="tw-flex tw-items-center tw-gap-2">
                         <span class="tw-px-2.5 tw-py-0.5 tw-rounded-full tw-text-xs tw-font-medium tw-bg-blue-100 tw-text-blue-800">Teses</span>
                         <span class="tw-text-slate-600 tw-font-medium">{{ $tribunal }}</span>
                         <span class="tw-text-slate-400 text-sm">(<span id="results-count">{{ $count }}</span> resultados)</span>
                     </div>
-                    <button class="tw-inline-flex tw-items-center tw-gap-2 tw-px-4 tw-py-2 tw-bg-white tw-border tw-border-slate-300 tw-rounded-lg tw-text-sm tw-font-medium tw-text-slate-700 hover:tw-bg-slate-50 hover:tw-text-brand-600 tw-transition-colors" id="toggle-search-btn">
-                        <i class="fa fa-search"></i> Buscar na lista
-                    </button>
+                    <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+                        @if ($tribunal == 'STJ')
+                            <div class="tw-inline-flex tw-rounded-lg tw-border tw-border-slate-300 tw-overflow-hidden tw-text-sm" role="group" aria-label="Filtrar por regime">
+                                <button type="button" class="js-regime-filter tw-px-3 tw-py-2 tw-font-medium tw-bg-slate-100 tw-text-slate-800" data-regime="">Todos</button>
+                                <button type="button" class="js-regime-filter tw-px-3 tw-py-2 tw-font-medium tw-bg-white tw-text-slate-600 tw-border-l tw-border-slate-300" data-regime="repetitivo">Repetitivos</button>
+                                <button type="button" class="js-regime-filter tw-px-3 tw-py-2 tw-font-medium tw-bg-white tw-text-slate-600 tw-border-l tw-border-slate-300" data-regime="relevancia">Relevância</button>
+                            </div>
+                        @endif
+                        <button class="tw-inline-flex tw-items-center tw-gap-2 tw-px-4 tw-py-2 tw-bg-white tw-border tw-border-slate-300 tw-rounded-lg tw-text-sm tw-font-medium tw-text-slate-700 hover:tw-bg-slate-50 hover:tw-text-brand-600 tw-transition-colors" id="toggle-search-btn">
+                            <i class="fa fa-search"></i> Buscar na lista
+                        </button>
+                    </div>
                 </div>
 
                 <div class="tw-space-y-4" id="teses-list">
@@ -81,13 +94,16 @@
                             $has_ai = in_array((int) ($tes->id ?? 0), $teses_with_ai);
                             $has_pending = $admin && in_array((int) ($tes->id ?? 0), $pending_job_ids);
                         @endphp
-                        <div class="tese-item tw-block tw-bg-white tw-border tw-border-slate-200 tw-rounded-lg tw-p-6 hover:tw-border-brand-300 hover:tw-shadow-sm tw-transition-all" data-numero="{{ $tes->numero }}">
-                            
+                        <div class="tese-item tw-block tw-bg-white tw-border tw-border-slate-200 tw-rounded-lg tw-p-6 hover:tw-border-brand-300 hover:tw-shadow-sm tw-transition-all" data-numero="{{ $tes->numero }}" data-regime="{{ $tes->regime ?? '' }}" data-antecessor="{{ $tes->tema_antecessor ?? '' }}">
+
                             <div class="tw-flex tw-items-center tw-justify-between tw-mb-3">
                                 <h4 class="tw-text-lg tw-font-semibold tw-m-0 tw-flex tw-items-center tw-gap-3 tw-flex-wrap">
                                     <a href="{{ route($tese_route, ['tese' => $tes->numero]) }}" class="tw-text-brand-600 hover:tw-text-brand-800 hover:tw-underline tw-underline-offset-2 {{ $tes->isCancelada ? 'tw-text-slate-500 tw-line-through' : '' }}">
                                         TEMA {{ $tes->numero }}
                                     </a>
+                                    @if ($tribunal == 'STJ')
+                                        <x-stj-regime-badges :regime="$tes->regime ?? null" :natureza="$tes->natureza_tese ?? null" :reafirmacao="(bool) ($tes->reafirmacao_jurisprudencia ?? false)" />
+                                    @endif
                                     @if($has_ai)
                                         <x-ia-badge size="sm" :url="route($tese_route, ['tese' => $tes->numero])" />
                                     @endif
@@ -119,6 +135,19 @@
                                 @endif
                             </div>
 
+                            @if ($tribunal == 'STJ' && ! empty($tes->tema_sucessor))
+                                <p class="tw-text-sm tw-mb-3 tw-text-slate-700">
+                                    Convertido no
+                                    <a href="{{ route($tese_route, ['tese' => $tes->tema_sucessor]) }}" class="tw-font-medium tw-text-brand-600 hover:tw-text-brand-800 hover:tw-underline">Tema de Relevância {{ $tes->tema_sucessor }}</a>.
+                                </p>
+                            @endif
+                            @if ($tribunal == 'STJ' && ! empty($tes->tema_antecessor))
+                                <p class="tw-text-sm tw-mb-3 tw-text-slate-500">
+                                    Originado do
+                                    <a href="{{ route($tese_route, ['tese' => $tes->tema_antecessor]) }}" class="tw-text-brand-600 hover:tw-text-brand-800 hover:tw-underline">Tema Repetitivo {{ $tes->tema_antecessor }}</a>, cancelado.
+                                </p>
+                            @endif
+
                             <p class="tw-text-slate-500 tw-text-sm tw-mb-3 tw-italic">
                                 {{ $tes->tema_pure_text }}
                             </p>
@@ -138,7 +167,7 @@
                                         </span>
                                     @elseif($tribunal == 'STJ')
                                         <span>
-                                            {{ $tes->orgao }}. Situação: {{ $tes->situacao }}. {{ $tes->tempo }}
+                                            {{ $tes->orgao }}. Situação: {{ $tes->situacao }}{{ $tes->situacao_data ?? '' }}. {{ $tes->tempo }}
                                         </span>
                                     @endif
                                 </div>
@@ -191,6 +220,23 @@
             searchInput.dispatchEvent(new Event('input'));
         });
 
+        const regimeButtons = document.querySelectorAll('.js-regime-filter');
+        let regimeAtivo = '';
+
+        regimeButtons.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                regimeAtivo = btn.dataset.regime;
+                regimeButtons.forEach(function(b) {
+                    const ativo = b === btn;
+                    b.classList.toggle('tw-bg-slate-100', ativo);
+                    b.classList.toggle('tw-text-slate-800', ativo);
+                    b.classList.toggle('tw-bg-white', !ativo);
+                    b.classList.toggle('tw-text-slate-600', !ativo);
+                });
+                runFilter();
+            });
+        });
+
         function runFilter() {
             const term = searchInput.value.trim();
             const numberOnly = numberOnlyCheckbox.checked;
@@ -201,9 +247,14 @@
                 if (term === '') {
                     matches = true;
                 } else if (numberOnly) {
-                    matches = (item.dataset.numero || '').trim() === term;
+                    // Número antigo (tema cancelado e convertido) também encontra o tema novo
+                    matches = (item.dataset.numero || '').trim() === term
+                        || (item.dataset.antecessor || '').trim() === term;
                 } else {
                     matches = item.textContent.toLowerCase().includes(term.toLowerCase());
+                }
+                if (matches && regimeAtivo !== '') {
+                    matches = item.dataset.regime === regimeAtivo;
                 }
 
                 item.style.display = matches ? 'block' : 'none';
