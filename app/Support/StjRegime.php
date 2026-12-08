@@ -42,6 +42,17 @@ class StjRegime
         return blank($dataSituacao) ? null : Carbon::parse($dataSituacao)->format('d/m/Y');
     }
 
+    /**
+     * Texto da questão submetida; null quando o STJ não a informa (vazio ou só um traço, como ficou gravado
+     * em algumas relevâncias com tese negativa ou reafirmação de jurisprudência).
+     */
+    public static function questao(?string $tema): ?string
+    {
+        $tema = trim((string) $tema);
+
+        return ($tema === '' || preg_match('/^[\-–—.]+$/u', $tema)) ? null : $tema;
+    }
+
     public static function titulo(?string $regime, int|string $numero): string
     {
         return self::label($regime).' '.$numero;

@@ -158,3 +158,57 @@ describe('Edição de Conteúdo (Admin)', function () {
     });
 
 });
+
+// ==========================================
+// Conteúdo atualizado com o regime da relevância (art. 927, III-A)
+// ==========================================
+
+describe('Atualização dos textos de precedentes (relevância)', function () {
+
+    beforeEach(function () {
+        foreach (['precedentes-home', 'precedentes-vinculantes-cpc'] as $slug) {
+            EditableContent::create([
+                'slug' => $slug,
+                'title' => 'Texto antigo',
+                'content' => '<p>Os 5 tipos de precedentes</p>',
+                'published' => true,
+            ]);
+        }
+
+        $this->migration = require database_path('migrations/2026_12_08_105136_update_precedentes_editable_contents_relevancia.php');
+    });
+
+    it('atualiza o guia com o inciso III-A e os temas de relevância', function () {
+        $this->migration->up();
+
+        $this->get('/precedentes-vinculantes-cpc')
+            ->assertSuccessful()
+            ->assertSee('Precedentes obrigatórios no CPC: guia do art. 927')
+            ->assertSee('III-A')
+            ->assertSee('Tema de relevância')
+            ->assertSee('/sumula/stf/sv13', false)
+            ->assertDontSee('Os 5 tipos de precedentes');
+    });
+
+    it('atualiza o bloco da home com os seis incisos do art. 927', function () {
+        $this->migration->up();
+
+        $home = EditableContent::where('slug', 'precedentes-home')->first();
+
+        expect($home->title)->toBe('Precedentes obrigatórios no CPC (art. 927)')
+            ->and($home->content)->toContain('Inciso III-A')
+            ->and($home->content)->toContain('Temas de relevância')
+            ->and($home->content)->not->toContain('col-lg-6');
+    });
+
+    it('restaura os textos anteriores no rollback', function () {
+        $this->migration->up();
+        $this->migration->down();
+
+        $guia = EditableContent::where('slug', 'precedentes-vinculantes-cpc')->first();
+
+        expect($guia->title)->toBe('Precedentes Vinculantes no Código de Processo Civil')
+            ->and($guia->content)->toContain('O que são Precedentes Vinculantes?');
+    });
+
+});

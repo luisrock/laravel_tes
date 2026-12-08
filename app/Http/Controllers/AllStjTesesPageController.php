@@ -79,10 +79,7 @@ class AllStjTesesPageController extends Controller
             if (! $dataSituacao && isset($tese->atualizadaEm) && $tese->atualizadaEm) {
                 $tese->tempo = "Última atualização: {$tese->atualizadaEm}";
             }
-            $tese->tema_pure_text = '';
-            if (isset($tese->tema) && $tese->tema) {
-                $tese->tema_pure_text = $tese->tema;
-            }
+            $tese->tema_pure_text = StjRegime::questao($tese->tema ?? null) ?? '';
         }
 
         return view('front.teses', compact('tribunal', 'teses', 'count', 'label', 'description', 'admin', 'display_pdf', 'tese_route', 'breadcrumb', 'teses_with_ai', 'pending_job_ids', 'teses_with_acordaos_ids'));

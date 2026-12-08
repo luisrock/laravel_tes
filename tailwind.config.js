@@ -3,6 +3,7 @@ module.exports = {
     content: [
         './resources/views/**/*.blade.php',
         './resources/js/**/*.js',
+        './database/data/editable_contents/*.html',
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
     ],
     prefix: 'tw-',

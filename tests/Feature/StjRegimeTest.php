@@ -52,6 +52,7 @@ it('distingue os tipos na listagem do STJ e liga o tema cancelado ao sucessor', 
         ->assertSuccessful()
         ->assertSee('Temas Repetitivos e de Relevância')
         ->assertSee('Repetitivos e relevância: o que mudou no STJ')
+        ->assertSee('/precedentes-vinculantes-cpc#relevancia', false)
         ->assertSee('Tema de Relevância')
         ->assertSee('Tese negativa')
         ->assertSee('Reafirmação de jurisprudência')
@@ -153,4 +154,23 @@ it('anuncia temas repetitivos e de relevância do STJ no índice', function () {
         ->assertSuccessful()
         ->assertSee('Temas Repetitivos e de Relevância do STJ')
         ->assertDontSee('Teses Repetitivas do STJ');
+});
+
+it('trata questão vazia ou só com traço como ausente', function () {
+    expect(StjRegime::questao('-'))->toBeNull()
+        ->and(StjRegime::questao(' — '))->toBeNull()
+        ->and(StjRegime::questao(''))->toBeNull()
+        ->and(StjRegime::questao(null))->toBeNull()
+        ->and(StjRegime::questao(' Definir se a questão é relevante. '))->toBe('Definir se a questão é relevante.');
+});
+
+it('não exibe o traço como questão na listagem nem na busca do STJ', function () {
+    seedStjRegimeRows();
+    DB::table('stj_teses')->where('numero', 1476)->update(['tema' => '-']);
+
+    $listing = $this->get('/teses/stj')->assertSuccessful();
+    expect($listing->getContent())->not->toMatch('/tw-italic">\s*-\s*<\/p>/');
+
+    $hits = stj_adjust_query_rep([(array) DB::table('stj_teses')->where('numero', 1476)->first()]);
+    expect($hits[0]['trib_rep_tema'])->toBe('');
 });

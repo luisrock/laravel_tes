@@ -104,7 +104,8 @@ class TesePageController extends Controller
                 $tese->tese_texto = '[aguarda julgamento]';
             }
         } elseif ($tribunal == 'STJ') {
-            $tese->tema_texto = $tese->numero.' - '.$tese->tema;
+            $tese->tema = StjRegime::questao($tese->tema ?? null);
+            $tese->tema_texto = $tese->tema ? $tese->numero.' - '.$tese->tema : (string) $tese->numero;
         } elseif ($tribunal == 'TST') {
             $metadataRaw = trim((string) ($tese->tema_texto ?? ''));
             $metadataParts = [];

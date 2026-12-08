@@ -716,7 +716,7 @@ function stj_adjust_query_rep($results)
         }
         $a_r['trib_rep_numero'] = $r['numero'] ?? '';
         $a_r['trib_rep_orgao'] = $r['orgao'] ?? '';
-        $a_r['trib_rep_tema'] = $r['tema'] ?? '';
+        $a_r['trib_rep_tema'] = \App\Support\StjRegime::questao($r['tema'] ?? null) ?? '';
         $a_r['trib_rep_tese'] = $r['tese_texto'] ?? '';
         $a_r['trib_rep_situacao'] = $r['situacao'] ?? '';
         $a_r['trib_rep_regime'] = $r['regime'] ?? 'repetitivo';

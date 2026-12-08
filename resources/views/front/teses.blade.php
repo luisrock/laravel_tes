@@ -148,9 +148,11 @@
                                 </p>
                             @endif
 
+                            @if(filled($tes->tema_pure_text ?? null))
                             <p class="tw-text-slate-500 tw-text-sm tw-mb-3 tw-italic">
                                 {{ $tes->tema_pure_text }}
                             </p>
+                            @endif
                             
                             <div class="tw-prose tw-prose-slate tw-max-w-none tw-mb-4">
                                 <p class="tw-text-slate-800 tw-font-semibold tw-leading-relaxed">
