@@ -58,8 +58,6 @@
                     @enderror
                 </div>
 
-                @honeypot
-
                 <div class="tw-flex tw-items-center tw-justify-between">
                     <div class="tw-flex tw-items-center">
                         <input id="remember" name="remember" type="checkbox" class="tw-h-4 tw-w-4 tw-rounded tw-border-slate-300 tw-text-brand-600 focus:tw-ring-brand-500" {{ old('remember') ? 'checked' : '' }}>

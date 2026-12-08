@@ -18,6 +18,15 @@ describe('Login', function () {
             ->assertSee('Entrar');
     });
 
+    it('não inclui o honeypot no formulário de login, para o autopreenchimento + Enter não cair em tela branca', function () {
+        config()->set('honeypot.enabled', true);
+
+        $this->get('/login')
+            ->assertSuccessful()
+            ->assertDontSee(config('honeypot.valid_from_field_name'))
+            ->assertDontSee(config('honeypot.name_field_name'));
+    });
+
     it('permite login com credenciais válidas', function () {
         $user = User::factory()->create([
             'password' => bcrypt('password'),
