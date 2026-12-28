@@ -5,10 +5,6 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-// TODO: Logar atualizações em outros tribunais além de STJ e STJ
-// Lembrar que STF não está logando súmulas, pq teria que haver mudança drástica no código, já que
-// da 1 a 58, súmulas terão o mesmo número (normal e vinculante)
-// Não mexi pq o STF não edita súmula desde 2020, então não vale o esforço, terá que ser feito manualmente
 class AtualizacoesPageController extends Controller
 {
     public function get_original_by_item_id($tribunal, $item_id, $tipo)
@@ -40,7 +36,7 @@ class AtualizacoesPageController extends Controller
             $tribunal = $log->tribunal;
             $updated_at = $log->updated_at;
             $created_at = $log->created_at;
-            $log->link = url("/{$log->tipo}/{$tribunal}/{$log->item_id}");
+            $log->link = $this->buildLogLink($log);
             if (! array_key_exists($tribunal, $tribunais)) {
                 $tribunais[$tribunal] = [];
             }
@@ -109,4 +105,19 @@ class AtualizacoesPageController extends Controller
 
         return view('front.atualizacoes', compact('tribunais', 'display_pdf', 'description', 'stj_regimes'));
     } // end public function
+
+    /**
+     * Súmulas são ligadas pelo número, porque SumulaPageController procura primeiro por ele;
+     * vinculantes são gravadas em update_log como "vinculante 63" e usam o prefixo "sv" na URL.
+     */
+    private function buildLogLink(object $log): string
+    {
+        if ($log->tipo !== 'sumula') {
+            return url("/{$log->tipo}/{$log->tribunal}/{$log->item_id}");
+        }
+
+        $numero = preg_replace('/^vinculante\s+/i', 'sv', trim((string) $log->numero));
+
+        return url("/sumula/{$log->tribunal}/{$numero}");
+    }
 }

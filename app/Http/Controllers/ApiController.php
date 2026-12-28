@@ -92,6 +92,7 @@ class ApiController extends Controller
         $sumula = DB::table($table)
             ->select('*')
             ->where('numero', $numero)
+            ->when($tribunal === 'STF', fn ($query) => $query->where('is_vinculante', 0))
             ->first();
 
         if (! $sumula) {

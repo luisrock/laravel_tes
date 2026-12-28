@@ -73,7 +73,7 @@
                             <div class="tw-divide-y tw-divide-slate-200">
                                 @foreach ($log_types['news'] as $log)
                                     <div class="tw-p-4 md:tw-p-6 hover:tw-bg-slate-50 tw-transition-colors">
-                                        @if ($log->tipo == 'súmula')
+                                        @if ($log->tipo == 'sumula')
                                             <h4 class="tw-text-base md:tw-text-lg tw-font-semibold tw-mb-2">
                                                 <a href="{{ $log->link }}" class="hover:tw-underline" style="color: {{ $color }}">
                                                     {{ $log->original->titulo }} - {{ strtoupper($tribunal) }}
@@ -119,8 +119,8 @@
                                     <div class="tw-p-4 md:tw-p-6 hover:tw-bg-slate-50 tw-transition-colors">
                                         <h4 class="tw-text-base md:tw-text-lg tw-font-semibold tw-mb-2">
                                             <a href="{{ $log->link }}" class="hover:tw-underline" style="color: {{ $color }}">
-                                                @if ($log->tipo == 'súmula')
-                                                    Súmula {{ $log->numero }}
+                                                @if ($log->tipo == 'sumula')
+                                                    Súmula {{ ucfirst($log->numero) }}
                                                 @elseif($log->tipo == 'tese')
                                                     {{ $tribunal == 'stj' ? \App\Support\StjRegime::titulo($stj_regimes[$log->item_id] ?? null, $log->numero) : 'Tema '.$log->numero }}
                                                 @endif
