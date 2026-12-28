@@ -129,11 +129,11 @@
                                         </h4>
                                         
                                         <div class="tw-text-sm tw-text-slate-500 tw-mb-2">
-                                            Objeto da Atualização: <span class="tw-font-medium tw-text-slate-700">{{ $log->col_altered }}</span>
+                                            Objeto da Atualização: <span class="tw-font-medium tw-text-slate-700">{{ $log->col_altered === 'isCancelada' ? 'situação' : $log->col_altered }}</span>
                                         </div>
                                         
                                         <p class="tw-text-slate-700 tw-leading-relaxed tw-mb-3 tw-font-medium">
-                                            {{ $log->new_value }}
+                                            {{ $log->col_altered === 'isCancelada' ? ((int) $log->new_value === 1 ? 'Cancelada' : 'Vigente') : $log->new_value }}
                                         </p>
                                         
                                         <div class="tw-flex tw-justify-between tw-items-center tw-text-sm tw-text-slate-500">

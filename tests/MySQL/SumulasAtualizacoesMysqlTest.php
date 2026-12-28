@@ -159,3 +159,28 @@ it('mantém título e link das teses em /atualizacoes', function () {
         ['titulo' => 'Tema de Relevância 1494 - STJ', 'link' => url('/tese/stj/30007')],
     ]);
 });
+
+it('mostra a situação por extenso quando a alteração é em isCancelada', function (string $old, string $new, string $situacao) {
+    logAtualizacao('stj', 'sumula', '545', 30005);
+    DB::table('update_log')->where('item_id', 30005)->update([
+        'col_altered' => 'isCancelada', 'old_value' => $old, 'new_value' => $new,
+    ]);
+
+    $response = $this->get('/atualizacoes')
+        ->assertSuccessful()
+        ->assertSeeTextInOrder(['Súmula 545', 'Objeto da Atualização:', 'situação', $situacao])
+        ->assertDontSee('isCancelada');
+
+    expect($response->getContent())->toMatch('/<p[^>]*>\s*'.$situacao.'\s*<\/p>/');
+})->with([
+    'cancelada' => ['0', '1', 'Cancelada'],
+    'vigente' => ['1', '0', 'Vigente'],
+]);
+
+it('mantém coluna e valor originais nas demais alterações', function () {
+    logAtualizacao('stj', 'sumula', '545', 30005);
+
+    $this->get('/atualizacoes')
+        ->assertSuccessful()
+        ->assertSeeTextInOrder(['Objeto da Atualização:', 'texto', 'Texto novo']);
+});
